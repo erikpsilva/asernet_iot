@@ -33,9 +33,6 @@ $defaults = [
     'cat_more' => [
         ['texto' => 'Embarcações',            'imagem' => 'imgEmbarcacoes.png'],
         ['texto' => 'Ferramentas e máquinas', 'imagem' => 'imgFerramentasMaquinas.png'],
-        ['texto' => 'Malas e equipamentos',   'imagem' => 'imgMalasEquipamentos.png'],
-        ['texto' => 'Mochilas e bolsas',      'imagem' => 'imgMochilasBolsas.png'],
-        ['texto' => 'Objetos de valor',       'imagem' => 'imgObjetosDeValor.png'],
         ['texto' => 'Muito mais',             'imagem' => 'imgMuitoMais.png'],
     ],
 
@@ -50,10 +47,6 @@ $defaults = [
     'planos' => [
         ['nome' => 'Rastreador Veicular',                   'descricao' => 'Monitoramento completo do seu veículo em tempo real.',                'preco' => '49,90',
          'bullets' => ['Localização em tempo real', 'Histórico de rotas', 'Alerta de movimento', 'Bloqueio remoto', 'Cerca eletrônica', 'Relatórios completos']],
-        ['nome' => 'Rastreador Veicular + Tag Localizadora', 'descricao' => 'Proteção completa para seu veículo e seus objetos importantes.',      'preco' => '69,90',
-         'bullets' => ['Tudo do plano Rastreador Veicular +', 'Tag localizadora inclusa', 'Localize objetos e pertences', 'Alerta de proximidade', 'Bateria de longa duração']],
-        ['nome' => 'Tag Localizadora',                       'descricao' => 'Localize objetos, bolsas, mochilas, malas e muito mais.',             'preco' => '19,90',
-         'bullets' => ['Localização em tempo real', 'Alerta de proximidade', 'Leve e discreta', 'Bateria de longa duração', 'Compatível com o app']],
     ],
 
     'why_titulo' => 'Por que escolher a AserNet?',
@@ -73,6 +66,8 @@ try {
     $row = $pdo->query("SELECT setting_value FROM system_settings WHERE setting_key = 'rastreamento_content' LIMIT 1")->fetch();
     if ($row && !empty($row['setting_value'])) {
         $db = json_decode($row['setting_value'], true);
+        require_once dirname(__FILE__, 5) . '/includes/catalog.php';
+        $db = catalogActiveContent($db);
         if (is_array($db)) {
             $scalars = ['cat_titulo', 'cat_subtitulo', 'bike_titulo', 'bike_texto', 'bike_imagem',
                         'planos_titulo', 'planos_subtitulo', 'planos_nota', 'why_titulo', 'trust_google'];

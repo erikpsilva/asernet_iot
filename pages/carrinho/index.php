@@ -150,21 +150,13 @@
 
                     <article class="cart-page__group" data-cart-group>
                         <button class="cart-page__group-toggle" type="button" aria-expanded="false">
-                            <span><i class="icon-carpin" aria-hidden="true"></i><strong>Rastreamento</strong><small>Prote&ccedil;&atilde;o para ve&iacute;culos, objetos e equipamentos.</small></span>
-                            <b>3 op&ccedil;&otilde;es</b>
+                            <span><i class="icon-carpin" aria-hidden="true"></i><strong>Rastreamento</strong><small>Prote&ccedil;&atilde;o para ve&iacute;culos.</small></span>
+                            <b>1 opção</b>
                         </button>
                         <div class="cart-page__group-body">
                             <div class="cart-page__options">
                                 <article class="cart-page__option" data-product-option data-product-id="rastreador-veicular" data-product-group="rastreamento" data-product-title="Rastreamento veicular" data-product-subtitle="Plano para carro ou moto" data-product-price="R$ 49,90/m&ecirc;s" data-product-icon="icon-carpin" data-product-url="<?= BASE_URL ?>/rastreamentoveicular">
                                     <h3>Rastreador veicular</h3><p>Localiza&ccedil;&atilde;o e controle para carro ou moto.</p><strong>R$ 49,90<small>/m&ecirc;s</small></strong>
-                                    <div><button type="button" data-add-product>Adicionar</button><a href="<?= BASE_URL ?>/rastreamentoveicular">Saiba mais <i class="icon-arrowright" aria-hidden="true"></i></a></div>
-                                </article>
-                                <article class="cart-page__option" data-product-option data-product-id="rastreador-premium" data-product-group="rastreamento" data-product-title="Rastreamento premium" data-product-subtitle="Plano veicular completo" data-product-price="R$ 69,90/m&ecirc;s" data-product-icon="icon-carpin" data-product-url="<?= BASE_URL ?>/rastreamentoveicular">
-                                    <h3>Rastreamento premium</h3><p>Mais recursos para acompanhar seu ve&iacute;culo.</p><strong>R$ 69,90<small>/m&ecirc;s</small></strong>
-                                    <div><button type="button" data-add-product>Adicionar</button><a href="<?= BASE_URL ?>/rastreamentoveicular">Saiba mais <i class="icon-arrowright" aria-hidden="true"></i></a></div>
-                                </article>
-                                <article class="cart-page__option" data-product-option data-product-id="tag-localizadora" data-product-group="rastreamento" data-product-title="Tag localizadora" data-product-subtitle="Objetos, bolsas, malas e equipamentos" data-product-price="R$ 19,90/m&ecirc;s" data-product-icon="icon-pin" data-product-url="<?= BASE_URL ?>/rastreamentoveicular">
-                                    <h3>Tag localizadora</h3><p>Para objetos de valor, bolsas e equipamentos.</p><strong>R$ 19,90<small>/m&ecirc;s</small></strong>
                                     <div><button type="button" data-add-product>Adicionar</button><a href="<?= BASE_URL ?>/rastreamentoveicular">Saiba mais <i class="icon-arrowright" aria-hidden="true"></i></a></div>
                                 </article>
                             </div>

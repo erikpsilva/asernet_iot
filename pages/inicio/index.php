@@ -29,9 +29,7 @@ try {
     unset($_pdo_bn, $_row_bn, $_db_bn, $_k_bn);
 } catch (Throwable $_e_bn) { unset($_e_bn); }
 
-$homeSorteioDate = '2027-01-31T00:00:00-03:00';
-$homeRegTitulo   = 'Regulamento da Promo&ccedil;&atilde;o';
-$homeRegPdfUrl   = '';
+
 $_homeContent = [
     'intro_titulo'    => 'Uma empresa. Diversas soluções conectadas.',
     'intro_subtitulo' => 'A AserNet integra internet, mobilidade, segurança e conectividade para simplificar sua rotina e melhorar sua experiência.',
@@ -49,18 +47,15 @@ $_homeContent = [
     ],
     'cards_seguranca' => [
         ['titulo'=>'Rastreamento Veicular','descricao'=>'Acompanhe seu veículo em tempo real pelo celular.',    'imagem'=>'imgRastreamentoVeicular.png', 'link_texto'=>'Ver solução',      'link_href'=>'/rastreamentoveicular'],
-        ['titulo'=>'Tag Localizadora',     'descricao'=>'Mais praticidade e segurança para o que importa.',     'imagem'=>'imgTagLocalizadora.png',      'link_texto'=>'Ver solução',      'link_href'=>'/rastreamentoveicular'],
     ],
 ];
 try {
     require_once ROOT . '/config/database.php';
     $_pdo  = getDbConnection(true);
-    $_stmt = $_pdo->query("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('sorteio_date','regulamento_titulo','regulamento_pdf','home_content')");
+    $_stmt = $_pdo->query("SELECT setting_key, setting_value FROM system_settings WHERE setting_key='home_content'");
     $_cfg  = [];
     foreach ($_stmt->fetchAll() as $r) { $_cfg[$r['setting_key']] = $r['setting_value']; }
-    if (!empty($_cfg['sorteio_date']))       $homeSorteioDate = addslashes($_cfg['sorteio_date']) . '-03:00';
-    if (!empty($_cfg['regulamento_titulo'])) $homeRegTitulo = htmlspecialchars($_cfg['regulamento_titulo'], ENT_QUOTES, 'UTF-8');
-    if (!empty($_cfg['regulamento_pdf']))    $homeRegPdfUrl = BASE_URL . '/uploads/regulamento/' . rawurlencode($_cfg['regulamento_pdf']);
+
     if (!empty($_cfg['home_content'])) {
         $_db = json_decode($_cfg['home_content'], true);
         if (is_array($_db)) {
@@ -139,46 +134,38 @@ unset($_homeCard);
         </div>
     </div>
 
+    <?php if ($promo): ?>
     <div class="home__cruise">
         <div class="container">
-            <section class="home__cruise-banner" aria-label="Conex&atilde;o em alto mar">
+        <?php if (!$promo['timer'] && $promoImage): ?>
+            <a href="<?= $promoUrl ?>"><img style="display:block;width:100%;height:auto;border-radius:18px" src="<?= $promoImage ?>" alt="<?= promoEscape($promo['title']) ?>"></a>
+        <?php else: ?>
+            <section class="home__cruise-banner" style="background:#041d43<?php if ($promoImage): ?> linear-gradient(90deg,#031839ed,#03285b55,#031839aa),url('<?= $promoImage ?>') center/cover<?php endif ?>">
                 <div class="home__cruise-copy">
-                    <h2>Conex&atilde;o <strong>em alto mar</strong></h2>
-                    <p>Concorra a um cruzeiro internacional a bordo do <strong>MSC Divina.</strong></p>
-                    <ul>
-                        <li><i class="icon-checkmark" aria-hidden="true"></i>7 noites de viagem</li>
-                        <li><i class="icon-pin" aria-hidden="true"></i>Destinos incr&iacute;veis</li>
-                        <li><i class="icon-group" aria-hidden="true"></i>Experi&ecirc;ncia completa para 2 pessoas</li>
-                    </ul>
+                    <h2><?= promoEscape($promo['title']) ?></h2>
+                    <p><?= promoEscape($promo['summary']) ?></p>
                 </div>
 
                 <div class="home__cruise-info">
-                    <div class="home__cruise-partners">
-                        <span>Uma experi&ecirc;ncia inesquec&iacute;vel em parceria com</span>
-                        <div>
-                            <img src="<?= BASE_URL ?>/images/logo-transparent.png" alt="AserNet IoT Services">
-                            <b aria-hidden="true">&times;</b>
-                            <img src="<?= BASE_URL ?>/images/cruzeiro/logoGrupo.png" alt="Grupo AserNet" width="300" height="100">
-                        </div>
-                    </div>
-
+                    <?php if ($promo['timer']): ?>
                     <div class="home__cruise-countdown" aria-label="Contagem regressiva para o sorteio">
-                        <span>Sorteio em:</span>
-                        <div><strong>182</strong><small>Dias</small></div>
-                        <div><strong>14</strong><small>Horas</small></div>
-                        <div><strong>32</strong><small>Minutos</small></div>
-                        <div><strong>27</strong><small>Segundos</small></div>
+                        <span>Faltam</span>
+                        <div><strong>00</strong><small>Dias</small></div>
+                        <div><strong>00</strong><small>Horas</small></div>
+                        <div><strong>00</strong><small>Minutos</small></div>
+                        <div><strong>00</strong><small>Segundos</small></div>
                     </div>
-
+                    <?php endif ?>
                     <div class="home__cruise-actions">
-                        <a class="home__cruise-button home__cruise-button--primary" href="<?= BASE_URL ?>/cruzeiro">Quero participar <i class="icon-arrowright" aria-hidden="true"></i></a>
-                        <a class="home__cruise-button" id="btnVerRegulamentoHome" href="#">Ver regulamento</a>
+                        <a class="home__cruise-button home__cruise-button--primary" href="<?= $promoUrl ?>">Quero participar <i class="icon-arrowright"></i></a>
+                        <?php if ($promoPdf && $promo['timer']): ?><a class="home__cruise-button" id="btnVerRegulamentoHome" href="#">Ver regulamento</a><?php endif ?>
                     </div>
                 </div>
             </section>
+        <?php endif ?>
         </div>
     </div>
-
+    <?php endif ?>
     <div class="home__body">
         <div class="container">
             <div class="home__intro">
@@ -323,7 +310,9 @@ unset($_homeCard);
     </div>
 </section>
 
-<!-- Modal: Regulamento -->
+<?php if ($promo && $promoPdf && $promo['timer']):
+$homeRegTitulo = promoEscape($promo['reg']);
+$homeRegPdfUrl = $promoPdf; ?>
 <div class="cruise-modal" id="modalRegulamentoHome" role="dialog" aria-modal="true" aria-labelledby="modalRegHomeTitle">
     <div class="cruise-modal__box cruise-modal__box--wide">
         <button class="cruise-modal__close" id="btnFecharRegulamentoHome" type="button" aria-label="Fechar">&times;</button>
@@ -345,10 +334,10 @@ unset($_homeCard);
         </div>
     </div>
 </div>
-
+<?php endif ?>
 <?php include ROOT . '/includes/footer/footer.php';?>
 <?php include ROOT . '/includes/scripts.php';?>
-<script>var SORTEIO_DATE = "<?= $homeSorteioDate ?>";</script>
+<script>var SORTEIO_DATE = <?= json_encode($promo && $promo['timer'] ? $promo['until'].'-03:00' : null, JSON_HEX_TAG) ?>;</script>
 <?php
 $version = time();
 echo '<script src="' . BASE_URL . '/pages/inicio/home.js?' . $version . '"></script>';

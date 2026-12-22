@@ -40,7 +40,7 @@
                                     <li><a href="<?= BASE_URL ?>/wifimesh"><i class="icon-wifimesh"></i><span><strong><?= hm('home_mesh_title') ?></strong><small><?= hm('home_mesh_text') ?></small></span></a></li>
                                     <li><a href="<?= BASE_URL ?>/planomovel"><i class="icon-mobile-phone"></i><span><strong><?= hm('home_mobile_title') ?></strong><small><?= hm('home_mobile_text') ?></small></span></a></li>
                                     <li><a href="<?= BASE_URL ?>/skeelo"><i class="icon-skeelo"></i><span><strong><?= hm('home_skeelo_title') ?></strong><small><?= hm('home_skeelo_text') ?></small></span></a></li>
-                                    <li><a href="<?= BASE_URL ?>/cruzeiro"><i class="icon-cruise"></i><span><strong><?= hm('home_cruise_title') ?></strong><small><?= hm('home_cruise_text') ?></small></span></a></li>
+<?php if ($promo): ?><li><a href="<?= $promoUrl ?>"><i class="icon-star"></i><span><strong><?= promoEscape($promo['name']) ?></strong><small><?= promoEscape($promo['summary']) ?></small></span></a></li><?php endif ?>
                                 </ul>
                                 <a class="header__mega-card header__mega-card--home" href="<?= BASE_URL ?>/combo">
                                     <span><i class="icon-star"></i><strong><?= hm('home_card_title') ?></strong><small><?= hm('home_card_text') ?></small></span>
@@ -186,7 +186,7 @@
                 <li><a href="<?= BASE_URL ?>/wifimesh"><?= hm('home_mesh_title') ?></a></li>
                 <li><a href="<?= BASE_URL ?>/planomovel"><?= hm('home_mobile_title') ?></a></li>
                 <li><a href="<?= BASE_URL ?>/skeelo"><?= hm('home_skeelo_title') ?></a></li>
-                <li><a href="<?= BASE_URL ?>/cruzeiro"><?= hm('home_cruise_title') ?></a></li>
+<?php if ($promo): ?><li><a href="<?= $promoUrl ?>"><?= promoEscape($promo['name']) ?></a></li><?php endif ?>
             </ul>
             <a class="mobileMenu__card mobileMenu__card--home" href="<?= BASE_URL ?>/combo">
                 <span><i class="icon-star"></i><strong><?= hm('home_card_title') ?></strong><small><?= hm('mobile_home_card_text') ?></small></span>
@@ -425,7 +425,12 @@
 
         function getCartItems() {
             try {
-                return JSON.parse(localStorage.getItem(storageKey)) || [];
+                var items = JSON.parse(localStorage.getItem(storageKey)) || [];
+                var active = items.filter(function (item) {
+                    return item.id !== 'tag-localizadora' && item.id !== 'rastreador-premium';
+                });
+                if (active.length !== items.length) localStorage.setItem(storageKey, JSON.stringify(active));
+                return active;
             } catch (e) {
                 return [];
             }

@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-function generateUniqueLuckyNumber(PDO $pdo): int
+function generateUniqueLuckyNumber(PDO $pdo, string $suffix): int
 {
     for ($i = 0; $i < 200; $i++) {
         $number = rand(10000, 99999);
         try {
-            $stmt = $pdo->prepare("INSERT INTO lucky_numbers_registry (lucky_number) VALUES (?)");
+            $stmt = $pdo->prepare("INSERT INTO lucky_numbers_registry{$suffix} (lucky_number) VALUES (?)");
             $stmt->execute([$number]);
             return $number;
         } catch (PDOException $e) {

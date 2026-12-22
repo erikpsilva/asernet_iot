@@ -2,11 +2,7 @@ $(document).ready(function () {
 
     // ── Countdown ────────────────────────────────────────────────────────────
 
-    var dateStr = (typeof SORTEIO_DATE !== 'undefined' && SORTEIO_DATE)
-        ? SORTEIO_DATE
-        : '2027-01-31T00:00:00-03:00';
-
-    var target = new Date(dateStr).getTime();
+    var target = new Date(window.SORTEIO_DATE).getTime();
 
     function updateCountdown() {
         var diff = Math.max(0, target - Date.now());
@@ -25,8 +21,7 @@ $(document).ready(function () {
         }
     }
 
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
+    if (window.SORTEIO_DATE) { updateCountdown(); setInterval(updateCountdown, 1000); }
 
     // ── Modal Regulamento ────────────────────────────────────────────────────
 

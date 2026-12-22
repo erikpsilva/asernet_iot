@@ -18,8 +18,17 @@ if (strlen($cpf) !== 11) {
     json_response(['ok' => false, 'message' => 'CPF inválido.'], 400);
 }
 
-$pdo  = getDbConnection();
-$stmt = $pdo->prepare("SELECT * FROM campaign_people WHERE cpf = ? LIMIT 1");
+require_once dirname(__FILE__, 5) . '/includes/promotions.php';
+$pdo = getDbConnection();
+[$catalog, $liveId] = promoList($pdo);
+$campaignId = $_GET['promo'] ?? '';
+if (!in_array($_SESSION['usuario']['nivel_acesso'] ?? '', ['admin','editor','cruzeiro'], true) || !isset($catalog[$campaignId])) {
+    http_response_code(403);
+    exit(json_encode(['ok'=>false,'message'=>'Promoção indisponível.']));
+}
+$suffix = promoSuffix($campaignId);
+$campaignName = $catalog[$campaignId]['name'];
+$stmt = $pdo->prepare("SELECT * FROM campaign_people{$suffix} WHERE cpf = ? LIMIT 1");
 $stmt->execute([$cpf]);
 $person = $stmt->fetch();
 

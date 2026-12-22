@@ -134,7 +134,7 @@
         if (!valid) return;
 
         const linhas = [
-            'Olá! Sou cliente AserNet e quero indicar um amigo para o sorteio do Cruzeiro.',
+            'Olá! Sou cliente AserNet e quero indicar um amigo para o sorteio da promoção ' + PROMO_NAME + '.',
             '',
             '*Meus dados:*',
             `Nome: ${clienteAtual.name}`,
@@ -195,7 +195,7 @@
         document.getElementById('btnBuscarLoading').style.display = '';
 
         try {
-            const res  = await fetch(`${API_BASE}/campaign/get_my_numbers.php`, {
+            const res  = await fetch(`${API_BASE}/campaign/get_my_numbers.php?promo=${PROMO_ID}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ cpf }),

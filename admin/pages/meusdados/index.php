@@ -77,7 +77,7 @@ $disabled  = $isAdmin ? '' : 'disabled';
                             <select class="input" id="userLevelAccess" name="userLevelAccess" <?= $disabled ?>>
                                 <option value="admin"    <?= $_SESSION['usuario']['nivel_acesso'] === 'admin'    ? 'selected' : '' ?>>ADMIN</option>
                                 <option value="editor"   <?= $_SESSION['usuario']['nivel_acesso'] === 'editor'   ? 'selected' : '' ?>>EDITOR</option>
-                                <option value="cruzeiro" <?= $_SESSION['usuario']['nivel_acesso'] === 'cruzeiro' ? 'selected' : '' ?>>CRUZEIRO</option>
+                                <option value="cruzeiro" <?= $_SESSION['usuario']['nivel_acesso'] === 'cruzeiro' ? 'selected' : '' ?>>Promoções</option>
                                 <option value="leitor"   <?= $_SESSION['usuario']['nivel_acesso'] === 'leitor'   ? 'selected' : '' ?>>LEITOR</option>
                             </select>
                         </div>

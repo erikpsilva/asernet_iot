@@ -414,7 +414,7 @@
 // Padroniza o enquadramento horizontal das imagens dos banners no desktop.
 // A primeira camada e o degradê; a imagem do banner é a segunda camada.
 @media (min-width: 769px) {
-    [class$="__hero"] {
+    [class$="__hero"]:not(.security-v2__hero) {
         background-position: left top, 75% center !important;
     }
 }

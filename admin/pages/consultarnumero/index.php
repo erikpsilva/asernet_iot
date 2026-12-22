@@ -1,4 +1,12 @@
-<?php include ROOT . '/admin/includes/auth_check.php'; ?>
+<?php include ROOT . '/admin/includes/auth_check.php';
+require_once ROOT.'/includes/promotions.php';
+[$promoList,$liveId] = promoList(getDbConnection());
+$campaignId = $_GET['promo'] ?? $liveId;
+if (!isset($promoList[$campaignId]) || ($subRoute==='cadastronumero' && $campaignId!==$liveId)) {
+    header('Location: '.ADMIN_BASE_URL.'/cruzeiroconfiguracao'); exit;
+}
+$campaignName = $promoList[$campaignId]['name'];
+?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -6,16 +14,18 @@
 <?php include ROOT . '/admin/includes/assets.php'; ?>
 </head>
 <body>
+<script>var PROMO_ID = <?= json_encode($campaignId) ?>, PROMO_NAME = <?= json_encode($campaignName, JSON_HEX_TAG) ?>;</script>
 
 <?php include ROOT . '/admin/includes/header/header.php'; ?>
 
 <div class="adminLayout">
     <?php include ROOT . '/admin/includes/sidebar/sidebar.php'; ?>
     <main class="adminLayout__content">
+        <a href="<?= ADMIN_BASE_URL ?>/cruzeiroconfiguracao">← Promoções</a>
 
         <section class="consultNumerosPage">
             <header class="consultNumerosPage__header">
-                <span>Campanha Cruzeiro</span>
+                <span><?= promoEscape($campaignName) ?><?= $campaignId!==$liveId?' · Inativa':'' ?></span>
                 <h1>Consultar n&uacute;mero da sorte</h1>
                 <p>Busque pelo CPF do assinante para visualizar os bilhetes cadastrados.</p>
             </header>

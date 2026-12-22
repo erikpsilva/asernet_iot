@@ -130,7 +130,7 @@ $(document).ready(function () {
             intro_subtitulo: $('#introSubtitulo').val().trim(),
             cards_casa:      collectCards('casa', 4),
             cards_empresa:   collectCards('empresa', 4),
-            cards_seguranca: collectCards('seguranca', 2)
+            cards_seguranca: collectCards('seguranca', 1)
         };
 
         $.ajax({

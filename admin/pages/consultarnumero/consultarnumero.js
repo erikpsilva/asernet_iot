@@ -27,7 +27,7 @@ $(function () {
         $('#resultsSection').hide();
 
         $.ajax({
-            url: API + '/get_lucky_numbers_by_cpf.php',
+            url: API + '/get_lucky_numbers_by_cpf.php?promo=' + PROMO_ID,
             method: 'POST',
             contentType: 'application/json',
             data: JSON.stringify({ cpf: cpf }),

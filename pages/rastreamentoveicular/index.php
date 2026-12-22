@@ -60,9 +60,6 @@ $_tv = [
     'cat_more' => [
         ['texto' => 'Embarcações',            'imagem' => 'imgEmbarcacoes.png'],
         ['texto' => 'Ferramentas e máquinas', 'imagem' => 'imgFerramentasMaquinas.png'],
-        ['texto' => 'Malas e equipamentos',   'imagem' => 'imgMalasEquipamentos.png'],
-        ['texto' => 'Mochilas e bolsas',      'imagem' => 'imgMochilasBolsas.png'],
-        ['texto' => 'Objetos de valor',       'imagem' => 'imgObjetosDeValor.png'],
         ['texto' => 'Muito mais',             'imagem' => 'imgMuitoMais.png'],
     ],
 
@@ -77,10 +74,6 @@ $_tv = [
     'planos' => [
         ['nome' => 'Rastreador Veicular',                   'descricao' => 'Monitoramento completo do seu veículo em tempo real.',                'preco' => '49,90',
          'bullets' => ['Localização em tempo real', 'Histórico de rotas', 'Alerta de movimento', 'Bloqueio remoto', 'Cerca eletrônica', 'Relatórios completos']],
-        ['nome' => 'Rastreador Veicular + Tag Localizadora', 'descricao' => 'Proteção completa para seu veículo e seus objetos importantes.',      'preco' => '69,90',
-         'bullets' => ['Tudo do plano Rastreador Veicular +', 'Tag localizadora inclusa', 'Localize objetos e pertences', 'Alerta de proximidade', 'Bateria de longa duração']],
-        ['nome' => 'Tag Localizadora',                       'descricao' => 'Localize objetos, bolsas, mochilas, malas e muito mais.',             'preco' => '19,90',
-         'bullets' => ['Localização em tempo real', 'Alerta de proximidade', 'Leve e discreta', 'Bateria de longa duração', 'Compatível com o app']],
     ],
 
     'why_titulo' => 'Por que escolher a AserNet?',
@@ -101,6 +94,8 @@ try {
     $row = $pdo->query("SELECT setting_value FROM system_settings WHERE setting_key = 'rastreamento_content' LIMIT 1")->fetch();
     if ($row && !empty($row['setting_value'])) {
         $db = json_decode($row['setting_value'], true);
+        require_once ROOT . '/includes/catalog.php';
+        $db = catalogActiveContent($db);
         if (is_array($db)) {
             $scalars = ['cat_titulo', 'cat_subtitulo', 'bike_titulo', 'bike_texto', 'bike_imagem',
                         'planos_titulo', 'planos_subtitulo', 'planos_nota', 'why_titulo', 'trust_google'];
@@ -139,8 +134,6 @@ try {
 $_quickIcons = ['icon-pin', 'icon-gps', 'icon-office', 'icon-quality'];
 $_whyIcons   = ['icon-gear', 'icon-pin', 'icon-quality', 'icon-security'];
 $_trustIcons = ['icon-gear', 'icon-talk', 'icon-customersupport', 'icon-clock'];
-$_cartIds    = ['rastreador-veicular', 'rastreador-premium', 'tag-localizadora'];
-$_planMods   = ['', ' tracking-page__plan--featured', ' tracking-page__plan--tag'];
 ?>
 
 <section class="tracking-page">
@@ -258,15 +251,8 @@ $_planMods   = ['', ' tracking-page__plan--featured', ' tracking-page__plan--tag
 
                 <div class="tracking-page__plans-grid">
                     <?php foreach ($_tv['planos'] as $i => $plano): ?>
-                    <article class="tracking-page__plan<?= $_planMods[$i] ?? '' ?>">
-                        <?php if ($i === 1): ?><span>Mais escolhido</span><?php endif; ?>
-                        <?php if ($i === 1): ?>
-                            <div><i class="icon-car" aria-hidden="true"></i><i class="icon-pin" aria-hidden="true"></i></div>
-                        <?php elseif ($i === 2): ?>
-                            <i class="icon-mobile-phone" aria-hidden="true"></i>
-                        <?php else: ?>
+                    <article class="tracking-page__plan">
                             <i class="icon-car" aria-hidden="true"></i>
-                        <?php endif; ?>
                         <h3><?= htmlspecialchars($plano['nome']) ?></h3>
                         <p><?= htmlspecialchars($plano['descricao']) ?></p>
                         <strong>R$ <?= htmlspecialchars($plano['preco']) ?><small>/mês</small></strong>
@@ -277,7 +263,7 @@ $_planMods   = ['', ' tracking-page__plan--featured', ' tracking-page__plan--tag
                         </ul>
                         <a href="<?= BASE_URL ?>/carrinho"
                            data-cart-add
-                           data-cart-id="<?= $_cartIds[$i] ?? 'rastreador-' . ($i + 1) ?>"
+                           data-cart-id="rastreador-veicular"
                            data-cart-group="rastreamento"
                            data-cart-title="<?= htmlspecialchars($plano['nome']) ?>"
                            data-cart-subtitle="<?= htmlspecialchars($plano['descricao']) ?>"

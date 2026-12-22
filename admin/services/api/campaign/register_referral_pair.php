@@ -36,11 +36,20 @@ if ($refCpf === $newCpf) {
     json_response(['ok' => false, 'message' => 'O CPF do indicador e do novo assinante não podem ser iguais.'], 400);
 }
 
+require_once dirname(__FILE__, 5) . '/includes/promotions.php';
 $pdo = getDbConnection();
+[$catalog, $liveId] = promoList($pdo);
+$campaignId = $_GET['promo'] ?? '';
+if (!in_array($_SESSION['usuario']['nivel_acesso'] ?? '', ['admin','editor','cruzeiro'], true) || !isset($catalog[$campaignId]) || $campaignId !== $liveId) {
+    http_response_code(403);
+    exit(json_encode(['ok'=>false,'message'=>'Promoção indisponível.']));
+}
+$suffix = promoSuffix($campaignId);
+$campaignName = $catalog[$campaignId]['name'];
 
 try {
     // Check referred does not already have a signup
-    $stmt = $pdo->prepare("SELECT numbersLucky FROM campaign_people WHERE cpf = ? LIMIT 1");
+    $stmt = $pdo->prepare("SELECT numbersLucky FROM campaign_people{$suffix} WHERE cpf = ? LIMIT 1");
     $stmt->execute([$newCpf]);
     $existingReferred = $stmt->fetch();
 
@@ -54,7 +63,7 @@ try {
     }
 
     // Load referrer
-    $stmt = $pdo->prepare("SELECT * FROM campaign_people WHERE cpf = ? LIMIT 1");
+    $stmt = $pdo->prepare("SELECT * FROM campaign_people{$suffix} WHERE cpf = ? LIMIT 1");
     $stmt->execute([$refCpf]);
     $existingReferrer = $stmt->fetch();
 
@@ -66,7 +75,7 @@ try {
     $dateNow = getCurrentDateTime();
 
     // Referrer number
-    $refNumber = generateUniqueLuckyNumber($pdo);
+    $refNumber = generateUniqueLuckyNumber($pdo, $suffix);
     $refEntry  = [
         'number'       => (string) $refNumber,
         'type'         => 'referral',
@@ -76,7 +85,7 @@ try {
     $refNumbers[] = $refEntry;
 
     // Referred number
-    $newNumber = generateUniqueLuckyNumber($pdo);
+    $newNumber = generateUniqueLuckyNumber($pdo, $suffix);
     $newEntry  = [
         'number'       => (string) $newNumber,
         'type'         => 'signup',
@@ -88,7 +97,7 @@ try {
     // Upsert referrer
     if ($existingReferrer) {
         $stmt = $pdo->prepare(
-            "UPDATE campaign_people SET name = ?, email = ?, phone = ?, numbersLucky = ? WHERE cpf = ?"
+            "UPDATE campaign_people{$suffix} SET name = ?, email = ?, phone = ?, numbersLucky = ? WHERE cpf = ?"
         );
         $stmt->execute([
             trim($referrer['name']),
@@ -99,7 +108,7 @@ try {
         ]);
     } else {
         $stmt = $pdo->prepare(
-            "INSERT INTO campaign_people (name, cpf, email, phone, numbersLucky) VALUES (?, ?, ?, ?, ?)"
+            "INSERT INTO campaign_people{$suffix} (name, cpf, email, phone, numbersLucky) VALUES (?, ?, ?, ?, ?)"
         );
         $stmt->execute([
             trim($referrer['name']),
@@ -113,7 +122,7 @@ try {
     // Upsert referred
     if ($existingReferred) {
         $stmt = $pdo->prepare(
-            "UPDATE campaign_people SET name = ?, email = ?, phone = ?, numbersLucky = ? WHERE cpf = ?"
+            "UPDATE campaign_people{$suffix} SET name = ?, email = ?, phone = ?, numbersLucky = ? WHERE cpf = ?"
         );
         $stmt->execute([
             trim($referred['name']),
@@ -124,7 +133,7 @@ try {
         ]);
     } else {
         $stmt = $pdo->prepare(
-            "INSERT INTO campaign_people (name, cpf, email, phone, numbersLucky) VALUES (?, ?, ?, ?, ?)"
+            "INSERT INTO campaign_people{$suffix} (name, cpf, email, phone, numbersLucky) VALUES (?, ?, ?, ?, ?)"
         );
         $stmt->execute([
             trim($referred['name']),
@@ -137,7 +146,7 @@ try {
 
     $pdo->commit();
 
-    $stmt = $pdo->prepare("SELECT * FROM campaign_people WHERE cpf = ? LIMIT 1");
+    $stmt = $pdo->prepare("SELECT * FROM campaign_people{$suffix} WHERE cpf = ? LIMIT 1");
     $stmt->execute([$refCpf]);
     $updatedReferrer = $stmt->fetch();
     $stmt->execute([$newCpf]);
@@ -153,7 +162,7 @@ try {
         $newEmail = trim($referred['email']);
 
         if ($refEmail) {
-            $sentEmail['referrer'] = send_lucky_email(
+            $sentEmail['referrer'] = send_lucky_email($campaignName,
                 $refEmail,
                 trim($referrer['name']),
                 (string) $refNumber,
@@ -161,7 +170,7 @@ try {
             );
         }
         if ($newEmail) {
-            $sentEmail['referred'] = send_lucky_email(
+            $sentEmail['referred'] = send_lucky_email($campaignName,
                 $newEmail,
                 trim($referred['name']),
                 (string) $newNumber,

@@ -39,12 +39,21 @@ if ($type === 'referral' && !$nomeIndicado) {
     json_response(['ok' => false, 'message' => 'Nome do indicado é obrigatório para indicações.'], 400);
 }
 
+require_once dirname(__FILE__, 5) . '/includes/promotions.php';
 $pdo = getDbConnection();
+[$catalog, $liveId] = promoList($pdo);
+$campaignId = $_GET['promo'] ?? '';
+if (!in_array($_SESSION['usuario']['nivel_acesso'] ?? '', ['admin','editor','cruzeiro'], true) || !isset($catalog[$campaignId]) || $campaignId !== $liveId) {
+    http_response_code(403);
+    exit(json_encode(['ok'=>false,'message'=>'Promoção indisponível.']));
+}
+$suffix = promoSuffix($campaignId);
+$campaignName = $catalog[$campaignId]['name'];
 
 try {
     // Check email not used by another CPF
     if ($email) {
-        $stmt = $pdo->prepare("SELECT cpf FROM campaign_people WHERE email = ? AND cpf != ? LIMIT 1");
+        $stmt = $pdo->prepare("SELECT cpf FROM campaign_people{$suffix} WHERE email = ? AND cpf != ? LIMIT 1");
         $stmt->execute([$email, $cpf]);
         if ($stmt->fetch()) {
             json_response(['ok' => false, 'message' => 'Este e-mail já está cadastrado com outro CPF.'], 409);
@@ -52,7 +61,7 @@ try {
     }
 
     // Find existing record
-    $stmt = $pdo->prepare("SELECT * FROM campaign_people WHERE cpf = ? LIMIT 1");
+    $stmt = $pdo->prepare("SELECT * FROM campaign_people{$suffix} WHERE cpf = ? LIMIT 1");
     $stmt->execute([$cpf]);
     $person = $stmt->fetch();
 
@@ -75,7 +84,7 @@ try {
 
     $pdo->beginTransaction();
 
-    $number  = generateUniqueLuckyNumber($pdo);
+    $number  = generateUniqueLuckyNumber($pdo, $suffix);
     $dateNow = getCurrentDateTime();
 
     $newEntry = [
@@ -89,7 +98,7 @@ try {
 
     if ($person) {
         $stmt = $pdo->prepare(
-            "UPDATE campaign_people SET name = ?, email = ?, phone = ?, numbersLucky = ? WHERE cpf = ?"
+            "UPDATE campaign_people{$suffix} SET name = ?, email = ?, phone = ?, numbersLucky = ? WHERE cpf = ?"
         );
         $stmt->execute([
             $name,
@@ -100,14 +109,14 @@ try {
         ]);
     } else {
         $stmt = $pdo->prepare(
-            "INSERT INTO campaign_people (name, cpf, email, phone, numbersLucky) VALUES (?, ?, ?, ?, ?)"
+            "INSERT INTO campaign_people{$suffix} (name, cpf, email, phone, numbersLucky) VALUES (?, ?, ?, ?, ?)"
         );
         $stmt->execute([$name, $cpf, $email, $phone, $numbersLuckyJson]);
     }
 
     $pdo->commit();
 
-    $stmt = $pdo->prepare("SELECT * FROM campaign_people WHERE cpf = ? LIMIT 1");
+    $stmt = $pdo->prepare("SELECT * FROM campaign_people{$suffix} WHERE cpf = ? LIMIT 1");
     $stmt->execute([$cpf]);
     $updated = $stmt->fetch();
 
@@ -119,7 +128,7 @@ try {
             $reason    = $type === 'signup'
                 ? 'Gerado por assinatura do plano AserNet.'
                 : 'Gerado por indicação de assinante: ' . $nomeIndicado . '.';
-            $sentEmail = send_lucky_email($email, $name, (string) $number, $reason);
+            $sentEmail = send_lucky_email($campaignName, $email, $name, (string) $number, $reason);
         } catch (Throwable $e) {
             $emailError = $e->getMessage();
         }

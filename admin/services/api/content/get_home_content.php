@@ -31,7 +31,6 @@ $defaults = [
     ],
     'cards_seguranca' => [
         ['titulo' => 'Rastreamento Veicular', 'descricao' => 'Acompanhe seu veículo em tempo real pelo celular.', 'imagem' => 'imgRastreamentoVeicular.png', 'link_texto' => 'Ver solução', 'link_href' => '/solucoes'],
-        ['titulo' => 'Tag Localizadora', 'descricao' => 'Mais praticidade e segurança para o que importa.', 'imagem' => 'imgTagLocalizadora.png', 'link_texto' => 'Ver solução', 'link_href' => '/solucoes'],
     ],
 ];
 

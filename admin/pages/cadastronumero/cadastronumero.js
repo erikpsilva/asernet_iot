@@ -81,7 +81,7 @@ $(function () {
         var $btn = $(this).prop('disabled', true).text('Enviando…');
 
         $.ajax({
-            url: API + '/register_referral_pair.php',
+            url: API + '/register_referral_pair.php?promo=' + PROMO_ID,
             method: 'POST',
             contentType: 'application/json',
             data: JSON.stringify({
@@ -97,8 +97,8 @@ $(function () {
                 $('#numIndicou').text(numR);
                 $('#numNovoCliente').text(numN);
 
-                var msgR = 'Parabéns, ' + name + '! Sua indicação foi registrada com sucesso 🎉\n\nSeu número da sorte para o Cruzeiro é: *' + numR + '*\n\nBoa sorte!';
-                var msgN = 'Bem-vindo(a) à AserNet, ' + nameN + '! 🎉\n\nSeu número da sorte para o sorteio do Cruzeiro é: *' + numN + '*\n\nBoa sorte!';
+                var msgR = 'Parabéns, ' + name + '! Sua indicação foi registrada com sucesso 🎉\n\nSeu número da sorte na promoção ' + PROMO_NAME + ' é: *' + numR + '*\n\nBoa sorte!';
+                var msgN = 'Bem-vindo(a) à AserNet, ' + nameN + '! 🎉\n\nSeu número da sorte na promoção ' + PROMO_NAME + ' é: *' + numN + '*\n\nBoa sorte!';
 
                 $('#msgIndicou').val(msgR);
                 $('#msgNovoCliente').val(msgN);
@@ -137,7 +137,7 @@ $(function () {
         var $btn = $(this).prop('disabled', true).text('Enviando…');
 
         $.ajax({
-            url: API + '/add_lucky_number.php',
+            url: API + '/add_lucky_number.php?promo=' + PROMO_ID,
             method: 'POST',
             contentType: 'application/json',
             data: JSON.stringify({ name: nome, phone: tel, email: email, cpf: cpf, type: 'signup' }),
@@ -147,7 +147,7 @@ $(function () {
                 var num = res.generated.number;
                 $('#numSorteNovo').text(num);
 
-                var msg = 'Bem-vindo(a) à AserNet, ' + nome + '! 🎉\n\nSeu número da sorte para o sorteio do Cruzeiro é: *' + num + '*\n\nBoa sorte!';
+                var msg = 'Bem-vindo(a) à AserNet, ' + nome + '! 🎉\n\nSeu número da sorte na promoção ' + PROMO_NAME + ' é: *' + num + '*\n\nBoa sorte!';
                 $('#msgSorteNovo').val(msg);
                 $('#copySorteNovo').off('click').on('click', function () { copyText(msg, $(this)); });
 

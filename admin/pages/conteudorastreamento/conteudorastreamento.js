@@ -155,7 +155,7 @@
 
     /* ---------- planos ---------- */
     function buildPlanCard(i, plano) {
-        var labels = ['Plano 1 — Rastreador Veicular', 'Plano 2 — Veicular + Tag (Destaque)', 'Plano 3 — Tag Localizadora'];
+        var labels = ['Rastreador Veicular'];
         var bulletsHtml = '';
         $.each(plano.bullets || [], function (_, b) { bulletsHtml += buildBulletRow(b); });
 

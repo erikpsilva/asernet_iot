@@ -68,11 +68,10 @@ $defaults = [
             'icone'          => 'icon-security',
             'card_modifiers' => 'compact orange',
             'titulo'         => 'Câmeras e Rastreamento',
-            'descricao'      => 'Segurança, câmeras, rastreadores e tags.',
+            'descricao'      => 'Segurança, câmeras e rastreadores.',
             'perguntas'      => [
                 ['q' => 'Posso acessar as câmeras pelo celular?',                    'a' => 'Sim, o acesso pode ser feito por aplicativo compatível.'],
-                ['q' => 'O rastreador funciona para motos e bicicletas elétricas?',  'a' => 'Sim, temos soluções para carros, motos, caminhões, bicicletas elétricas e tags.'],
-                ['q' => 'A Tag Localizadora serve para quê?',                        'a' => 'Serve para acompanhar objetos, bolsas, mochilas, malas e outros pertences.'],
+                ['q' => 'O rastreador funciona para motos e bicicletas elétricas?',  'a' => 'Sim, temos soluções para carros, motos, caminhões e bicicletas elétricas.'],
             ],
         ],
         [
@@ -96,6 +95,8 @@ try {
     $row = $pdo->query("SELECT setting_value FROM system_settings WHERE setting_key = 'faq_content' LIMIT 1")->fetch();
     if ($row && !empty($row['setting_value'])) {
         $db = json_decode($row['setting_value'], true);
+        require_once dirname(__FILE__, 5) . '/includes/catalog.php';
+        $db = catalogActiveContent($db);
         if (is_array($db) && !empty($db['categorias'])) {
             $defaults = $db;
         }

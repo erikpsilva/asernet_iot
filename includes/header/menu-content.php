@@ -29,8 +29,6 @@ function headerMenuSchema(): array {
             'home_mobile_text' => ['Plano Móvel — descrição', 'Internet para levar com você'],
             'home_skeelo_title' => ['Skeelo — título', 'Skeelo'],
             'home_skeelo_text' => ['Skeelo — descrição', 'Livros digitais e audiobooks no seu plano'],
-            'home_cruise_title' => ['Cruzeiro AserNet — título', 'Cruzeiro AserNet'],
-            'home_cruise_text' => ['Cruzeiro AserNet — descrição', 'Concorra a uma viagem de cruzeiro para duas pessoas.'],
             'home_card_title' => ['Card — título', 'Casa Conectada'],
             'home_card_text' => ['Card — descrição', "Internet + Wi-Fi\n+ Mobile"],
             'home_card_image' => ['Card — imagem', 'imgCasaConectada.png', 'image'],

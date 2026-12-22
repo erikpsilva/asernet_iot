@@ -2,7 +2,7 @@ $(function () {
     var API = ADMIN_BASE_URL + '/services/api/campaign';
 
     $.ajax({
-        url: API + '/get_lucky_numbers.php',
+        url: API + '/get_lucky_numbers.php?promo=' + PROMO_ID,
         method: 'GET',
         success: function (res) {
             if (!res.ok || !res.data || res.data.length === 0) {

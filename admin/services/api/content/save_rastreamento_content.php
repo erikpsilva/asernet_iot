@@ -66,7 +66,7 @@ $content = [
     'cat_titulo'    => $s('cat_titulo'),
     'cat_subtitulo' => $s('cat_subtitulo'),
     'cat_cards' => array_map('sanitize_cat_card_rv', array_slice(array_filter($body['cat_cards'] ?? [], 'is_array'), 0, 4)),
-    'cat_more'  => array_map('sanitize_cat_more_rv', array_slice(array_filter($body['cat_more']  ?? [], 'is_array'), 0, 6)),
+    'cat_more'  => array_map('sanitize_cat_more_rv', array_slice(array_filter($body['cat_more']  ?? [], 'is_array'), 0, 3)),
 
     'bike_titulo'  => $s('bike_titulo'),
     'bike_texto'   => $s('bike_texto'),
@@ -76,7 +76,7 @@ $content = [
     'planos_titulo'    => $s('planos_titulo'),
     'planos_subtitulo' => $s('planos_subtitulo'),
     'planos_nota'      => $s('planos_nota'),
-    'planos' => array_map('sanitize_plano_rv', array_slice(array_filter($body['planos'] ?? [], 'is_array'), 0, 3)),
+    'planos' => array_map('sanitize_plano_rv', array_slice(array_filter($body['planos'] ?? [], 'is_array'), 0, 1)),
 
     'why_titulo' => $s('why_titulo'),
     'why_items'  => array_map('sanitize_titulo_texto_rv', array_slice(array_filter($body['why_items'] ?? [], 'is_array'), 0, 4)),

@@ -113,7 +113,7 @@ $(document).ready(function() {
         if (/^internet-/.test(item.id || '')) return 'internet-residencial';
         if (/^camera-/.test(item.id || '')) return 'cameras-seguranca';
         if (/^mobile-/.test(item.id || '')) return 'aser-mobile';
-        if (/^(rastreador|tag-)/.test(item.id || '')) return 'rastreamento';
+        if (/^rastreador/.test(item.id || '')) return 'rastreamento';
         if (/^wifi-mesh/.test(item.id || '')) return 'wifi-mesh';
         return item.id;
     }

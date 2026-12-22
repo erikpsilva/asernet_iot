@@ -1,28 +1,12 @@
 <?php
-$sorteioDateJs     = '2027-01-31T00:00:00-03:00';
-$regulamentoTitulo = 'Regulamento da Promo&ccedil;&atilde;o';
-$regulamentoPdfUrl = '';
-
-try {
-    require_once ROOT . '/config/database.php';
-    $_pdo  = getDbConnection();
-    $_stmt = $_pdo->query("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('sorteio_date','regulamento_titulo','regulamento_pdf')");
-    $_cfg  = [];
-    foreach ($_stmt->fetchAll() as $r) { $_cfg[$r['setting_key']] = $r['setting_value']; }
-
-    if (!empty($_cfg['sorteio_date']))       $sorteioDateJs     = addslashes($_cfg['sorteio_date']) . '-03:00';
-    if (!empty($_cfg['regulamento_titulo']))  $regulamentoTitulo = htmlspecialchars($_cfg['regulamento_titulo'], ENT_QUOTES, 'UTF-8');
-    if (!empty($_cfg['regulamento_pdf']))     $regulamentoPdfUrl = BASE_URL . '/uploads/regulamento/' . rawurlencode($_cfg['regulamento_pdf']);
-
-    unset($_pdo, $_stmt, $_cfg);
-} catch (Throwable $_e) {
-    unset($_e);
-}
+if (empty($promo)) { http_response_code(404); exit; }
+$regulamentoTitulo = promoEscape($promo['reg']);
+$regulamentoPdfUrl = $promoPdf;
 ?>
 <!DOCTYPE html>
 <html>
 <head>
-<title>AserNet - Conex&atilde;o em Alto Mar</title>
+<title>AserNet - <?= promoEscape($promo['name']) ?></title>
 
 <?php include ROOT . '/includes/assets.php';?>
 
@@ -33,35 +17,28 @@ try {
 <?php include ROOT . '/includes/header/header.php';?>
 
 <main class="cruise-page">
-    <section class="cruise-page__hero">
+    <section class="cruise-page__hero" style="background:#041d43<?php if ($promoImage): ?> linear-gradient(90deg,#031839ed,#03285b55,#031839aa),url('<?= $promoImage ?>') center/cover<?php endif ?>">
         <div class="container">
             <div class="cruise-page__hero-grid">
                 <div class="cruise-page__hero-copy">
-                    <h1>Conex&atilde;o <strong>em alto mar</strong></h1>
-                    <h2>V&aacute; mais longe com a AserNet e concorra a uma experi&ecirc;ncia inesquec&iacute;vel.</h2>
-                    <p>Clientes AserNet podem participar do sorteio de um cruzeiro internacional a bordo do <strong>MSC Divina</strong>, com sa&iacute;da de Santos em 31/01/2027.</p>
+                    <h1><?= promoEscape($promo['title']) ?></h1>
+                    <h2><?= promoEscape($promo['summary']) ?></h2>
+                    <p><?= nl2br(promoEscape($promo['description'])) ?></p>
 
                     <div class="cruise-page__hero-actions">
                         <button class="cruise-page__button cruise-page__button--primary" id="btnQueroParticipar" type="button">Quero participar <i class="icon-arrowright" aria-hidden="true"></i></button>
                         <button class="cruise-page__button cruise-page__button--outline" id="btnVerRegulamento" type="button"><i class="icon-calendar" aria-hidden="true"></i>Ver regulamento</button>
                     </div>
 
-                    <div class="cruise-page__partners">
-                        <span>Uma experi&ecirc;ncia inesquec&iacute;vel em parceria com</span>
-                        <div>
-                            <img src="<?= BASE_URL ?>/images/logo-transparent.png" alt="AserNet IoT Services">
-                            <b aria-hidden="true">&times;</b>
-                            <img src="<?= BASE_URL ?>/images/cruzeiro/logoGrupo.png" alt="Grupo AserNet" width="300" height="100">
-                        </div>
-                    </div>
+
                 </div>
 
                 <div class="cruise-page__countdown" aria-label="Contagem regressiva para o sorteio">
                     <span>Sorteio em:</span>
-                    <div><strong>182</strong><small>Dias</small></div>
-                    <div><strong>14</strong><small>Horas</small></div>
-                    <div><strong>32</strong><small>Minutos</small></div>
-                    <div><strong>27</strong><small>Segundos</small></div>
+                    <div><strong>00</strong><small>Dias</small></div>
+                    <div><strong>00</strong><small>Horas</small></div>
+                    <div><strong>00</strong><small>Minutos</small></div>
+                    <div><strong>00</strong><small>Segundos</small></div>
                 </div>
             </div>
         </div>
@@ -90,7 +67,7 @@ try {
             <div class="cruise-page__steps-grid">
                 <article><i class="icon-group" aria-hidden="true"></i><div><b>1</b><h3>Seja cliente AserNet</h3><p>Tenha qualquer plano ativo de internet, mobilidade ou solu&ccedil;&otilde;es AserNet.</p></div></article>
                 <article><i class="icon-team" aria-hidden="true"></i><div><b>2</b><h3>Indique amigos</h3><p>Cada amigo que se tornar cliente gera n&uacute;meros da sorte para voc&ecirc;.</p></div></article>
-                <article><i class="icon-star" aria-hidden="true"></i><div><b>3</b><h3>Concorra ao cruzeiro</h3><p>Quanto mais amigos indicados, mais chances de ganhar.</p></div></article>
+                <article><i class="icon-star" aria-hidden="true"></i><div><b>3</b><h3>Concorra ao prêmio</h3><p>Quanto mais amigos indicados, mais chances de ganhar.</p></div></article>
             </div>
         </div>
     </section>
@@ -100,21 +77,16 @@ try {
             <div class="cruise-page__prize-grid">
                 <div class="cruise-page__prize-copy">
                     <h2>O pr&ecirc;mio</h2>
-                    <p>Um cruzeiro internacional com sa&iacute;da de Santos a bordo do <strong>MSC Divina.</strong></p>
-                    <ul>
-                        <li><i class="icon-checkmark" aria-hidden="true"></i>7 noites de viagem</li>
-                        <li><i class="icon-checkmark" aria-hidden="true"></i>Destinos incr&iacute;veis</li>
-                        <li><i class="icon-checkmark" aria-hidden="true"></i>Experi&ecirc;ncia completa para 2 pessoas</li>
-                    </ul>
-                    <a href="#msc-divina">Conhe&ccedil;a o MSC Divina <i class="icon-arrowright" aria-hidden="true"></i></a>
+                    <p><?= nl2br(promoEscape($promo['prize'])) ?></p>
                 </div>
 
+                <?php if ($promoId==='cruzeiro'): ?>
                 <div class="cruise-page__prize-gallery">
-                    <img src="<?= BASE_URL ?>/images/cruzeiro/imgOPremioi01.png" alt="Piscina do cruzeiro MSC Divina">
-                    <img src="<?= BASE_URL ?>/images/cruzeiro/imgOPremioi02.png" alt="Restaurante do cruzeiro">
-                    <img src="<?= BASE_URL ?>/images/cruzeiro/imgOPremioi03.png" alt="Teatro do cruzeiro">
-                    <img src="<?= BASE_URL ?>/images/cruzeiro/imgOPremioi04.png" alt="Cabine do cruzeiro">
+                    <?php foreach (range(1,4) as $i): ?><img src="<?= BASE_URL ?>/images/cruzeiro/imgOPremioi0<?= $i ?>.png" alt="MSC Divina"><?php endforeach ?>
                 </div>
+                <?php elseif ($promoImage): ?>
+                <img style="width:100%;border-radius:16px" src="<?= $promoImage ?>" alt="<?= promoEscape($promo['name']) ?>">
+                <?php endif ?>
             </div>
         </div>
     </section>
@@ -144,7 +116,7 @@ try {
                 <p>Cada novo cliente indicado = mais n&uacute;meros da sorte para voc&ecirc;.</p>
                 <a href="https://wa.me/5508002225262" target="_blank" rel="noopener"><i class="icon-whatsapp" aria-hidden="true"></i>Quero indicar amigos</a>
             </div>
-            <p class="cruise-page__rule" id="regulamento"><i class="icon-security" aria-hidden="true"></i>Promo&ccedil;&atilde;o v&aacute;lida de 01/06/2024 a 31/12/2026. Consulte o regulamento completo.</p>
+            <p class="cruise-page__rule"><?= promoEscape($promo['rules']) ?> Consulte o regulamento completo.</p>
         </div>
     </section>
 </main>
@@ -235,7 +207,7 @@ try {
         <div class="cruise-modal__step" id="stepSubscriber" style="display:none">
             <span class="cruise-modal__badge">Cliente AserNet ✓</span>
             <h2>Ol&aacute;, <span id="nomeCliente"></span>!</h2>
-            <p>Indique um amigo e ganhe mais n&uacute;meros da sorte para concorrer ao cruzeiro.</p>
+            <p>Indique um amigo e ganhe mais n&uacute;meros da sorte para concorrer ao prêmio.</p>
             <div class="cruise-modal__field" id="fieldNomeIndicado">
                 <label for="inputNomeIndicado">Nome do amigo</label>
                 <input type="text" id="inputNomeIndicado" placeholder="Nome completo" autocomplete="off">
@@ -263,7 +235,7 @@ try {
                 <i class="icon-group" aria-hidden="true"></i>
             </div>
             <h2>Voc&ecirc; ainda n&atilde;o &eacute; cliente AserNet</h2>
-            <p>Para participar do sorteio do cruzeiro, &eacute; necess&aacute;rio ter um plano AserNet ativo.</p>
+            <p>Para participar do sorteio, &eacute; necess&aacute;rio ter um plano AserNet ativo.</p>
             <a class="cruise-modal__btn" href="<?= BASE_URL ?>/residencial">Conhecer planos</a>
             <button class="cruise-modal__back" id="btnVoltarStep1b" type="button">Verificar outro CPF</button>
         </div>
@@ -273,7 +245,8 @@ try {
 <?php include ROOT . '/includes/footer/footer.php';?>
 <?php include ROOT . '/includes/scripts.php';?>
 <script>
-    var SORTEIO_DATE = "<?= $sorteioDateJs ?>";
+    var SORTEIO_DATE = <?= json_encode($promo['date'].'-03:00', JSON_HEX_TAG) ?>;
+    var PROMO_ID = <?= json_encode($promoId) ?>, PROMO_NAME = <?= json_encode($promo['name'],JSON_HEX_TAG) ?>;
 </script>
 <?php
 $version = time();

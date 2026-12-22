@@ -42,7 +42,7 @@ $content = [
     'intro_subtitulo' => trim((string) ($body['intro_subtitulo'] ?? '')),
     'cards_casa'      => sanitize_card_array($body['cards_casa'] ?? [], 4),
     'cards_empresa'   => sanitize_card_array($body['cards_empresa'] ?? [], 4),
-    'cards_seguranca' => sanitize_card_array($body['cards_seguranca'] ?? [], 2),
+    'cards_seguranca' => sanitize_card_array($body['cards_seguranca'] ?? [], 1),
 ];
 
 require_once dirname(__FILE__, 5) . '/config/database.php';

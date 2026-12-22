@@ -253,40 +253,14 @@ $_bannerPage     = $_GET['page'] ?? '';
             <?php if ($_isCruzeiroUp): ?>
             <li class="sidebar__section-accordion">
                 <details <?= $_cruzeiroOpen ?>>
-                    <summary class="sidebar__section-toggle">Cruzeiro</summary>
+                    <summary class="sidebar__section-toggle">Promoções</summary>
                     <ul class="sidebar__submenu">
 
                         <li>
                             <a href="<?= BASE_URL ?>/admin/cruzeiroconfiguracao"
                                class="sidebar__sublink <?= ($subRoute === 'cruzeiroconfiguracao') ? 'sidebar__sublink--active' : '' ?>">
-                                Configurações
-                            </a>
+                                Gerenciar promoções</a>
                         </li>
-                        <li>
-                            <a href="<?= BASE_URL ?>/admin/cadastronumero"
-                               class="sidebar__sublink <?= ($subRoute === 'cadastronumero') ? 'sidebar__sublink--active' : '' ?>">
-                                Cadastrar Número
-                            </a>
-                        </li>
-                        <li>
-                            <a href="<?= BASE_URL ?>/admin/consultarnumero"
-                               class="sidebar__sublink <?= ($subRoute === 'consultarnumero') ? 'sidebar__sublink--active' : '' ?>">
-                                Consultar Número
-                            </a>
-                        </li>
-                        <li>
-                            <a href="<?= BASE_URL ?>/admin/relatorio"
-                               class="sidebar__sublink <?= ($subRoute === 'relatorio') ? 'sidebar__sublink--active' : '' ?>">
-                                Relatório
-                            </a>
-                        </li>
-                        <li>
-                            <a href="<?= BASE_URL ?>/admin/bilhetessorteio"
-                               class="sidebar__sublink <?= ($subRoute === 'bilhetessorteio') ? 'sidebar__sublink--active' : '' ?>">
-                                Bilhetes de Sorteio
-                            </a>
-                        </li>
-
                     </ul>
                 </details>
             </li>

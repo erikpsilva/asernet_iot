@@ -13,17 +13,21 @@ $dashRecentes = [];
 try {
     $_pdo = getDbConnection();
 
-    $dash['participantes'] = (int) $_pdo->query("SELECT COUNT(*) FROM campaign_people")->fetchColumn();
-    $dash['bilhetes']      = (int) $_pdo->query("SELECT COUNT(*) FROM lucky_numbers_registry")->fetchColumn();
+    require_once ROOT.'/includes/promotions.php';
+    [$catalog,$liveId] = promoList($_pdo);
+    $dashPromo = $catalog[$liveId] ?? null;
+    $suffix = promoSuffix($dashPromo ? $liveId : 'cruzeiro');
+    $dash['participantes'] = (int) $_pdo->query("SELECT COUNT(*) FROM campaign_people{$suffix}")->fetchColumn();
+    $dash['bilhetes']      = (int) $_pdo->query("SELECT COUNT(*) FROM lucky_numbers_registry{$suffix}")->fetchColumn();
     $dash['usuarios']      = (int) $_pdo->query("SELECT COUNT(*) FROM admin_usuarios")->fetchColumn();
 
-    $_row = $_pdo->query("SELECT setting_value FROM system_settings WHERE setting_key = 'sorteio_date' LIMIT 1")->fetch();
+    $_row = ['setting_value'=>$dashPromo['date'] ?? ''];
     if ($_row && !empty($_row['setting_value'])) {
         try { $dash['sorteioFmt'] = (new DateTime($_row['setting_value']))->format('d/m/Y'); } catch (Exception $_e) {}
     }
 
     $dashRecentes = $_pdo->query(
-        "SELECT name, cpf, created_at, numbersLucky FROM campaign_people ORDER BY created_at DESC LIMIT 5"
+        "SELECT name, cpf, created_at, numbersLucky FROM campaign_people{$suffix} ORDER BY created_at DESC LIMIT 5"
     )->fetchAll(PDO::FETCH_ASSOC);
 
     foreach ($dashRecentes as &$_p) {
@@ -40,7 +44,7 @@ try {
 
 $_firstName = explode(' ', trim($_SESSION['usuario']['nome_completo']))[0];
 $_nivel     = $_SESSION['usuario']['nivel_acesso'];
-$_nivelMap  = ['admin' => 'Admin', 'editor' => 'Editor', 'cruzeiro' => 'Cruzeiro', 'leitor' => 'Leitor'];
+$_nivelMap  = ['admin' => 'Admin', 'editor' => 'Editor', 'cruzeiro' => 'Promoções', 'leitor' => 'Leitor'];
 ?>
 <!DOCTYPE html>
 <html>
@@ -67,7 +71,7 @@ $_nivelMap  = ['admin' => 'Admin', 'editor' => 'Editor', 'cruzeiro' => 'Cruzeiro
             </div>
 
             <!-- Stats -->
-            <?php if (in_array($_nivel, ['admin', 'editor', 'cruzeiro'])): ?>
+            <?php if (!empty($dashPromo) && in_array($_nivel, ['admin', 'editor', 'cruzeiro'])): ?>
             <div class="row adminInicio__stats">
                 <div class="col-md-3 col-6">
                     <div class="dashStat dashStat--blue">
@@ -124,7 +128,7 @@ $_nivelMap  = ['admin' => 'Admin', 'editor' => 'Editor', 'cruzeiro' => 'Cruzeiro
                 </div>
 
                 <!-- Últimos participantes -->
-                <?php if (in_array($_nivel, ['admin', 'editor', 'cruzeiro'])): ?>
+                <?php if (!empty($dashPromo) && in_array($_nivel, ['admin', 'editor', 'cruzeiro'])): ?>
                 <div class="col-md-8">
                     <div class="dashRecentes formGroup">
                         <h3 class="dashRecentes__title">Últimos participantes cadastrados</h3>
@@ -161,9 +165,9 @@ $_nivelMap  = ['admin' => 'Admin', 'editor' => 'Editor', 'cruzeiro' => 'Cruzeiro
             </div>
 
             <!-- Acesso rápido à campanha -->
-            <?php if (in_array($_nivel, ['admin', 'editor', 'cruzeiro'])): ?>
+            <?php if (!empty($dashPromo) && in_array($_nivel, ['admin', 'editor', 'cruzeiro'])): ?>
             <div class="adminInicio__section">
-                <h2 class="adminInicio__sectionTitle">Campanha Cruzeiro</h2>
+                <h2 class="adminInicio__sectionTitle"><?= promoEscape($dashPromo['name']) ?></h2>
                 <div class="adminInicio__grid">
                     <a href="<?= BASE_URL ?>/admin/cadastronumero" class="adminInicio__card">
                         <span class="adminInicio__card__label">Cadastrar Número</span>

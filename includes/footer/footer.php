@@ -15,7 +15,7 @@
                         <li><a href="<?= BASE_URL ?>/wifimesh">Wi-Fi Mesh</a></li>
                         <li><a href="<?= BASE_URL ?>/planomovel">Plano M&oacute;vel</a></li>
                         <li><a href="<?= BASE_URL ?>/skeelo">Skeelo</a></li>
-                        <li><a href="<?= BASE_URL ?>/cruzeiro">Cruzeiro AserNet</a></li>
+<?php if ($promo): ?><li><a href="<?= $promoUrl ?>"><?= promoEscape($promo['name']) ?></a></li><?php endif ?>
                     </ul>
                 </nav>
 

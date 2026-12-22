@@ -11,10 +11,19 @@ if (empty($_SESSION['usuario'])) {
 require_once dirname(__FILE__, 5) . '/config/database.php';
 require_once dirname(__FILE__) . '/helpers.php';
 
-$pdo      = getDbConnection();
-$stmt     = $pdo->query("SELECT * FROM campaign_people ORDER BY created_at ASC");
+require_once dirname(__FILE__, 5) . '/includes/promotions.php';
+$pdo = getDbConnection();
+[$catalog, $liveId] = promoList($pdo);
+$campaignId = $_GET['promo'] ?? '';
+if (!in_array($_SESSION['usuario']['nivel_acesso'] ?? '', ['admin','editor','cruzeiro'], true) || !isset($catalog[$campaignId])) {
+    http_response_code(403);
+    exit(json_encode(['ok'=>false,'message'=>'Promoção indisponível.']));
+}
+$suffix = promoSuffix($campaignId);
+$campaignName = $catalog[$campaignId]['name'];
+$stmt     = $pdo->query("SELECT * FROM campaign_people{$suffix} ORDER BY created_at ASC");
 $rows     = $stmt->fetchAll();
-$filename = 'relatorio_cruzeiro_' . date('Ymd_His') . '.csv';
+$filename = 'relatorio_'.$campaignId.'_' . date('Ymd_His') . '.csv';
 
 header('Content-Type: text/csv; charset=utf-8');
 header('Content-Disposition: attachment; filename="' . $filename . '"');

@@ -102,6 +102,27 @@ if ($mainRoute === 'admin') {
 // ── Páginas públicas ───────────────────────────────────────────────────────
 } else {
 
+    require_once ROOT . '/includes/promotions.php';
+    $promo = null;
+    try {
+        [$promotions, $promoId] = promoList(getDbConnection(true));
+        $promo = $promotions[$promoId] ?? null;
+        if ($promo) {
+            $promoUrl = promoPath($promoId);
+            $promoImage = $promo['image'] ? BASE_URL.'/uploads/promocoes/'.rawurlencode($promo['image']) :
+                ($promoId === 'cruzeiro' ? BASE_URL.'/images/cruzeiro/imgTopoBanner.png' : '');
+            $promoPdf = $promo['pdf'] ? BASE_URL.'/uploads/regulamento/'.rawurlencode($promo['pdf']) : '';
+        }
+    } catch (Throwable $e) {
+        error_log('Erro ao carregar promoções.');
+    }
+    if (in_array(strtolower($mainRoute), ['cruzeiro','promocao'], true)) {
+        if (!$promo || rtrim(implode('/', $route), '/') !== substr($promoUrl, strlen(BASE_URL)+1)) {
+            header('Location: '.BASE_URL.'/', true, 302);
+            exit;
+        }
+        $mainRoute = 'cruzeiro';
+    }
     $publicPage = ROOT . '/pages/' . $mainRoute . '/index.php';
     include file_exists($publicPage) ? $publicPage : ROOT . '/pages/inicio/index.php';
 
